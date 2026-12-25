@@ -6,7 +6,7 @@ A **fully dynamic, pluggable passwordless authentication SPI for Keycloak** that
 
 - Passwordless login via OTP (one-time code)
 - Dynamic channel resolution (e.g., `SMS`, `EMAIL`) per request
-- Pluggable OTP sender providers (twilio, kavenegar, SMTP, console/mock, etc.)
+- Pluggable OTP sender providers (twilio, kavenegar, faraz, SMTP, console/mock, etc.)
 - Per-request override of channel and provider (`channel`, `provider` form fields)
 - Default channel/provider from Keycloak authenticator configuration
 - Development mode with fake OTP bypass
@@ -47,10 +47,39 @@ Install the resulting JAR into Keycloak's `providers/` directory (or use the ext
 | `allow.user.registration`    | Auto-create user if unknown                                 | `true`                |
 | `error.unknown_user`         | Error code when user is unknown and registration disallowed | `unknown_user`        |
 | `otp.default_channel`        | Fallback channel when none specified (`SMS` or `EMAIL`)     | `SMS`                 |
-| `otp.default_provider.sms`   | Default SMS provider name (e.g., `console`, `kavenegar`)    | `console`             |
+| `otp.default_provider.sms`   | Default SMS provider name (e.g., `console`, `kavenegar`, `faraz`) | `console`      |
 | `otp.default_provider.email` | Default Email provider name (e.g., `console`, `smtp`)       | `console`             |
 | `sms.kavenegar.api_key`      | Kavenegar API key (if using Kavenegar)                      | *(none)*              |
 | `sms.kavenegar.sender`       | Sender line for Kavenegar                                   | *(none)*              |
+| `sms.faraz.api_key`          | Faraz SMS API key (`Api-Key` header)                        | *(none)*              |
+| `sms.faraz.sender`           | Faraz SMS line number (`line_number`)                       | *(none)*              |
+| `sms.faraz.pattern_code`     | Approved Faraz SMS pattern UID for OTP                      | *(none)*              |
+| `sms.faraz.pattern_variable` | Pattern attribute that receives the OTP value               | `code`                |
+| `sms.faraz.number_format`    | Digit format sent to Faraz SMS (`english` or `persian`)     | `english`             |
+
+## Faraz SMS
+
+Set `otp.default_provider.sms` to `faraz` to send OTPs through the official Faraz SMS web service (`https://api.iranpayamak.com`). Requests authenticate with the case-sensitive `Api-Key` header and JSON content type.
+
+When `sms.faraz.pattern_code` is set, the provider sends the OTP with `POST /ws/v1/sms/pattern`:
+
+```json
+{
+  "code": "<pattern_code>",
+  "recipient": "09120000000",
+  "attributes": {
+    "code": "<otp_code>"
+  },
+  "line_number": "<sender_number>",
+  "number_format": "english"
+}
+```
+
+The attribute name comes from `sms.faraz.pattern_variable` (default `code`) and must match the variable defined in the approved Faraz SMS pattern.
+
+When no pattern code is configured, the provider falls back to `POST /ws/v1/sms/simple` and sends the rendered `sms.template` text.
+
+Recipient numbers are normalized to the `09xxxxxxxxx` form expected by Faraz SMS. See [https://docs.farazsms.com](https://docs.farazsms.com) for the full API reference.
 
 ## Form Parameters
 
@@ -85,7 +114,7 @@ Keycloak factory that exposes configuration properties and creates `OtpAuthentic
 
 ### `OtpSenderProviderFactory`
 
-Builds provider instances on demand from the configuration map. Dynamic—different named providers (e.g., `kavenegar`, `console`) can be requested at runtime without a global hardcoded instance.
+Builds provider instances on demand from the configuration map. Dynamic—different named providers (e.g., `kavenegar`, `faraz`, `console`) can be requested at runtime without a global hardcoded instance.
 
 ### `OtpRequest`
 

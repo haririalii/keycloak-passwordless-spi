@@ -24,6 +24,11 @@ public class OtpAuthenticatorFactory implements AuthenticatorFactory {
     public static final String PROP_DEFAULT_EMAIL_PROVIDER = "otp.default_provider.email"; // e.g., "smtp" or "console"
     public static final String PROP_SMS_KAVENEGAR_API_KEY = "sms.kavenegar.api_key";
     public static final String PROP_SMS_KAVENEGAR_SENDER = "sms.kavenegar.sender";
+    public static final String PROP_SMS_FARAZ_API_KEY = "sms.faraz.api_key";
+    public static final String PROP_SMS_FARAZ_SENDER = "sms.faraz.sender";
+    public static final String PROP_SMS_FARAZ_PATTERN_CODE = "sms.faraz.pattern_code";
+    public static final String PROP_SMS_FARAZ_PATTERN_VARIABLE = "sms.faraz.pattern_variable";
+    public static final String PROP_SMS_FARAZ_NUMBER_FORMAT = "sms.faraz.number_format";
 
     @Override
     public String getId() {
@@ -125,7 +130,7 @@ public class OtpAuthenticatorFactory implements AuthenticatorFactory {
         defaultSms.setLabel("Default SMS provider");
         defaultSms.setType(ProviderConfigProperty.STRING_TYPE);
         defaultSms.setDefaultValue("console");
-        defaultSms.setHelpText("Provider name to use for SMS if not overridden per-request");
+        defaultSms.setHelpText("Provider name to use for SMS if not overridden per-request (console, kavenegar, faraz)");
         props.add(defaultSms);
 
         ProviderConfigProperty defaultEmail = new ProviderConfigProperty();
@@ -135,6 +140,57 @@ public class OtpAuthenticatorFactory implements AuthenticatorFactory {
         defaultEmail.setDefaultValue("console");
         defaultEmail.setHelpText("Provider name to use for Email if not overridden per-request");
         props.add(defaultEmail);
+
+        ProviderConfigProperty kavenegarApiKey = new ProviderConfigProperty();
+        kavenegarApiKey.setName(PROP_SMS_KAVENEGAR_API_KEY);
+        kavenegarApiKey.setLabel("Kavenegar API key");
+        kavenegarApiKey.setType(ProviderConfigProperty.STRING_TYPE);
+        kavenegarApiKey.setHelpText("API key used when the SMS provider is kavenegar");
+        props.add(kavenegarApiKey);
+
+        ProviderConfigProperty kavenegarSender = new ProviderConfigProperty();
+        kavenegarSender.setName(PROP_SMS_KAVENEGAR_SENDER);
+        kavenegarSender.setLabel("Kavenegar sender");
+        kavenegarSender.setType(ProviderConfigProperty.STRING_TYPE);
+        kavenegarSender.setHelpText("Sender line used when the SMS provider is kavenegar");
+        props.add(kavenegarSender);
+
+        ProviderConfigProperty farazApiKey = new ProviderConfigProperty();
+        farazApiKey.setName(PROP_SMS_FARAZ_API_KEY);
+        farazApiKey.setLabel("Faraz SMS API key");
+        farazApiKey.setType(ProviderConfigProperty.STRING_TYPE);
+        farazApiKey.setHelpText("Api-Key header value used when the SMS provider is faraz");
+        props.add(farazApiKey);
+
+        ProviderConfigProperty farazSender = new ProviderConfigProperty();
+        farazSender.setName(PROP_SMS_FARAZ_SENDER);
+        farazSender.setLabel("Faraz SMS sender");
+        farazSender.setType(ProviderConfigProperty.STRING_TYPE);
+        farazSender.setHelpText("Faraz SMS line number (line_number) used as the sender");
+        props.add(farazSender);
+
+        ProviderConfigProperty farazPatternCode = new ProviderConfigProperty();
+        farazPatternCode.setName(PROP_SMS_FARAZ_PATTERN_CODE);
+        farazPatternCode.setLabel("Faraz SMS pattern code");
+        farazPatternCode.setType(ProviderConfigProperty.STRING_TYPE);
+        farazPatternCode.setHelpText("Approved Faraz SMS pattern UID. When set, OTP is sent via POST /ws/v1/sms/pattern");
+        props.add(farazPatternCode);
+
+        ProviderConfigProperty farazPatternVariable = new ProviderConfigProperty();
+        farazPatternVariable.setName(PROP_SMS_FARAZ_PATTERN_VARIABLE);
+        farazPatternVariable.setLabel("Faraz SMS pattern variable");
+        farazPatternVariable.setType(ProviderConfigProperty.STRING_TYPE);
+        farazPatternVariable.setDefaultValue("code");
+        farazPatternVariable.setHelpText("Pattern attribute name that receives the OTP value (default: code)");
+        props.add(farazPatternVariable);
+
+        ProviderConfigProperty farazNumberFormat = new ProviderConfigProperty();
+        farazNumberFormat.setName(PROP_SMS_FARAZ_NUMBER_FORMAT);
+        farazNumberFormat.setLabel("Faraz SMS number format");
+        farazNumberFormat.setType(ProviderConfigProperty.STRING_TYPE);
+        farazNumberFormat.setDefaultValue("english");
+        farazNumberFormat.setHelpText("Digit format for Faraz SMS: english or persian");
+        props.add(farazNumberFormat);
 
         return props;
     }
