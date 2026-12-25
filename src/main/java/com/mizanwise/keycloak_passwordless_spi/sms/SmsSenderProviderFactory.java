@@ -6,7 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import static com.mizanwise.keycloak_passwordless_spi.OtpAuthenticatorFactory.PROP_DEFAULT_SMS_PROVIDER;
 
 /**
- * Simple factory for KavenegarSmsSenderProvider.
+ * Simple factory for SMS sender providers (Kavenegar, Faraz SMS, console).
  */
 public class SmsSenderProviderFactory {
 
@@ -15,13 +15,14 @@ public class SmsSenderProviderFactory {
     private SmsSenderProviderFactory(Map<String, String> cfg) {
         providers.put(SmsProviderType.CONSOLE, new ConsoleSmsSenderProvider());
         providers.put(SmsProviderType.KAVENEGAR, new KavenegarSmsSenderProvider(cfg));
+        providers.put(SmsProviderType.FARAZ, new FarazSmsSenderProvider(cfg));
     }
 
     private SmsSenderProvider get(String provider) {
         if (provider == null || provider.isEmpty()) {
             return null;
         }
-        SmsProviderType smsProviderType = SmsProviderType.valueOf(provider.trim().toLowerCase());
+        SmsProviderType smsProviderType = SmsProviderType.valueOf(provider.trim().toUpperCase());
         return get(smsProviderType);
     }
 
